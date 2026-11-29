@@ -1,0 +1,9 @@
+<?php
+require_once __DIR__ . '/../includes/bootstrap.php'; require_role('customer');
+$pdo = db(); $uid = (int)current_user()['id']; $balance = points_balance($pdo, $uid);
+$stmt = $pdo->prepare('SELECT id, transaction_type, points_change, description, created_at FROM points_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 100'); $stmt->execute([$uid]); $rows = $stmt->fetchAll();
+$pageTitle = 'Points history'; require __DIR__ . '/../includes/header.php';
+?>
+<div class="page-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h1>Points history</h1><p>A clear record of points earned, spent and refunded.</p></div><div class="balance-pill"><small>CURRENT BALANCE</small><strong><?= number_format($balance) ?> pts</strong></div></div>
+<section class="panel"><div class="panel-header"><div><h2>All transactions</h2><p>Most recent 100 entries</p></div></div><?php if (!$rows): ?><div class="empty-state"><div class="empty-icon">↗</div><strong>No transactions yet</strong><p>Redeem a code to see your first points entry here.</p></div><?php else: ?><div class="table-wrap"><table><thead><tr><th>Activity</th><th>Type</th><th>Date</th><th class="align-right">Points</th></tr></thead><tbody><?php foreach ($rows as $row): ?><tr><td><strong><?= e($row['description']) ?></strong><small class="table-sub">Transaction #<?= (int)$row['id'] ?></small></td><td><span class="status status-<?= e($row['transaction_type']) ?>"><?= e(ucfirst($row['transaction_type'])) ?></span></td><td><?= e(format_datetime($row['created_at'])) ?></td><td class="align-right points-change <?= (int)$row['points_change'] > 0 ? 'green' : 'red' ?>"><?= (int)$row['points_change'] > 0 ? '+' : '' ?><?= number_format((int)$row['points_change']) ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></section>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
