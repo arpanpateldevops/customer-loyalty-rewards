@@ -22,6 +22,7 @@ Run after importing the database into XAMPP/phpMyAdmin and starting Apache + MyS
 | M16 | Customer blocking | Admin blocks a customer; customer attempts login | Login denied while blocked | Not run |
 | M17 | CSRF validation | Submit a POST after removing/altering the CSRF token | Request rejected with HTTP 419 | Not run |
 | M18 | SQL injection / XSS input | Try SQL-like email/search values and HTML in names/descriptions | Prepared queries prevent SQL execution; HTML output is escaped / validation rejects disallowed name chars | Not run |
+| M19 | Code batch refresh safety | Generate a batch, wait for the confirmation page, then refresh | Browser refresh must not generate a second batch; one-time codes are displayed once from session state | Not run |
 
 ## Automated validation checks
 

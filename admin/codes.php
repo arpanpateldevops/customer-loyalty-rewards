@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/bootstrap.php'; require_role('admin');
-$pdo = db(); $error = ''; $generatedCodes = [];
+$pdo = db(); $error = ''; $generatedCodes = $_SESSION['generated_codes_once'] ?? []; unset($_SESSION['generated_codes_once']);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
  verify_csrf_or_exit();
  if ((string)($_POST['action'] ?? '') === 'revoke') {
@@ -27,6 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
      $insert->execute([$productId, (int)$product['points_value'], hash('sha256', $raw), substr($raw, -4), (int)current_user()['id']]); $generatedCodes[] = $raw;
     }
     audit($pdo, (int)current_user()['id'], 'product_codes_generated', 'product', $productId, ['quantity' => $quantity]); $pdo->commit();
+    $_SESSION['generated_codes_once'] = $generatedCodes;
+    flash('success', number_format($quantity) . ' secure product codes generated. Copy or print them before leaving this page.');
+    redirect('admin/codes.php');
    } catch (Throwable $ex) { if ($pdo->inTransaction()) $pdo->rollBack(); $generatedCodes = []; $error = 'Code generation failed. No codes were saved; please try again.'; }
   }
  }

@@ -8,5 +8,6 @@ This project archive contains a local `.git` repository with the following stage
 4. `customer: implement code redemption and points wallet`
 5. `admin: add product, code, reward and fulfilment management`
 6. `tests: add validation suite and manual QA plan`
+7. `security: harden code lifecycle and batch handling`
 
 After extraction, inspect with `git log --oneline`. Add your own commits as you test and refine the project, then push to the public GitHub repository you create.
